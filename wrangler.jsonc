@@ -7,8 +7,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "clue13",
-      // Cloudflare D1 데이터베이스 clue13의 ID
+      "database_name": "13clues",
+      // Cloudflare D1 데이터베이스 13clues의 ID
       "database_id": "db390700-6996-400b-98c9-0586bc034169"
     }
   ],
