@@ -1,0 +1,16 @@
+{
+  // Cloudflare 프로젝트 이름과 똑같아야 합니다.
+  "name": "13clues",
+  "main": "src/index.js",
+  "compatibility_date": "2025-07-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clue13",
+      // Cloudflare D1 데이터베이스 clue13의 ID
+      "database_id": "db390700-6996-400b-98c9-0586bc034169"
+    }
+  ],
+  "observability": { "enabled": true }
+}
