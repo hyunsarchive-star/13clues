@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>13클루 교사 화면</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23243149'/%3E%3Ctext x='32' y='44' font-size='32' font-weight='800' text-anchor='middle' fill='%23d7a64c' font-family='serif'%3E13%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4e8ec; --panel:#f5f6f8; --ink:#18202e; --muted:#566072; --line:#c3cbd5;
+  --brass:#8f6216; --brass-soft:#f1e5cc; --on-brass:#fffaf0; --card:#fffdf8;
+  --good:#2c7443; --good-soft:#dcefe2; --bad:#ad3535; --bad-soft:#f6dede;
+  --f-disp:'Hahmlet','Nanum Myeongjo',serif;
+  --f-body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --f-num:'IBM Plex Mono',ui-monospace,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#10141b; --panel:#181e27; --ink:#e6e9ef; --muted:#97a1b1; --line:#2b3441;
+  --brass:#d7a64c; --brass-soft:#3a2f1b; --on-brass:#1a1408; --card:#222a36;
+  --good:#6cc48a; --good-soft:#1b3324; --bad:#ec7b7b; --bad-soft:#3a1d1f; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body)}
+.wrap{max-width:1600px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .n13{font-family:var(--f-disp);font-weight:800;font-size:2rem;line-height:1;color:var(--brass)}
+.brand .tt{font-family:var(--f-disp);font-weight:700;font-size:1.2rem}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.8rem;white-space:nowrap}
+.pill.play{background:var(--brass);border-color:var(--brass);color:var(--on-brass);font-weight:600}
+.pill.over{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.pill.warn{border-color:var(--bad);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:.88rem}
+.btn.pri{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
+.btn.sm{padding:3px 9px;font-size:.78rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+label.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:.85rem}
+.muted{color:var(--muted)} .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
+.room{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.room.over{border-color:var(--good)}
+.rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rh .code{font-family:var(--f-num);font-weight:600;font-size:1.15rem;letter-spacing:.08em;color:var(--brass)}
+.ptable{width:100%;border-collapse:collapse;font-size:.85rem}
+.ptable th{white-space:nowrap;font-size:.7rem;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px;letter-spacing:.04em}
+.ptable td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.ptable tr.cur td{background:var(--brass-soft)}
+.ptable .nm{font-weight:700;white-space:nowrap}
+.mini{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-left:5px solid var(--s);background:var(--card);border-radius:5px;padding:1px 5px 1px 4px;font-size:.76rem;white-space:nowrap;margin:1px 2px 1px 0}
+.mini svg{width:11px;height:11px;flex:none}
+.mini.seen{outline:2px solid var(--brass)}
+.tag{font-size:.68rem;padding:0 6px;border-radius:999px;background:var(--brass-soft);color:var(--brass);font-weight:700;white-space:nowrap}
+.tag.win{background:var(--good-soft);color:var(--good)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.scroll{overflow-x:auto}
+.lbl{font-size:.7rem;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.82rem}
+.log li{background:var(--bg);border-radius:6px;padding:4px 8px;overflow-wrap:anywhere}
+.log .n{font-family:var(--f-num);color:var(--muted);font-size:.72rem;margin-right:5px}
+.ans{font-family:var(--f-num);font-weight:600;color:var(--brass)}
+details summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
+.login{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:24px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:var(--panel);padding:9px 15px;border-radius:10px;z-index:9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast" hidden></div>
+<script type="module">
+import {COLORS,CATNAME,LETTERS,cinfo,cname} from './engine.js';
+
+const ICON={
+  M:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7.6" y="1.2" width="8.8" height="5.6" rx="1"/><rect x="5" y="6.2" width="14" height="1.9" rx=".95"/><circle cx="12" cy="11.9" r="3.5"/><path d="M4.4 22.5c0-4.2 3.4-6.9 7.6-6.9s7.6 2.7 7.6 6.9z"/></svg>',
+  F:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4.6" r="2.3"/><circle cx="12" cy="10.2" r="3.6"/><path d="M8.6 15.2h6.8l4.1 7.3h-15z"/></svg>',
+  IN:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M2.5 22V9.6L12 2.5l9.5 7.1V22zM6.6 11.2h3.6v3.4H6.6zm7.2 0h3.6v3.4h-3.6zm-7.2 5.4h3.6v3.4H6.6zm7.2 0h3.6V22h-3.6z"/></svg>',
+  OUT:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c-3.3 3.6-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-2.7-7.4-6-11z"/><rect x="10.9" y="15" width="2.2" height="7.5" rx=".6"/></svg>',
+  NEAR:'<svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(-30 12 12)"><rect x="11.2" y="2.5" width="2.3" height="20" rx="1.15"/><path d="M11.6 4.2 6.3 2.6C3.8 6.3 3.8 11.6 6.3 15.3l5.3-1.8z"/></g></svg>',
+  FAR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 18.5 5.5"/><path d="M21 3l-7.4 1.9 5.5 5.5z" fill="currentColor"/><path d="M4 20l.6-4.4M4 20l4.4-.6M6.6 17.4l.5-3.6M6.6 17.4l3.6-.5"/></svg>'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mini=(id,cls)=>{const k=cinfo(id);return `<span class="mini${cls?' '+cls:''}" style="--s:${COLORS[k.c].h}" title="${COLORS[k.c].n} · ${CATNAME[k.cat]}">${ICON[k.cat]}${k.name}</span>`};
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3000)}
+
+let key=store.get('c13-admin','');
+let data=null,err=null,timer=null,onlyActive=store.get('c13-admin-active','1')==='1',confirm=null,lastOk=0;
+
+async function api(path,body){
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'x-admin-key':key,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(d.error||`서버 오류 (${r.status})`),{status:r.status});
+  return d;
+}
+async function refresh(){
+  clearTimeout(timer);
+  if(!key){render();return}
+  try{data=await api('admin/rooms?hours=12');err=null;lastOk=Date.now()}
+  catch(e){err=e;if(e.status===401||e.status===503){key='';store.del('c13-admin');data=null}}
+  render();
+  if(key)timer=setTimeout(refresh,document.hidden?10000:3000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key)refresh()});
+
+const ago=(now,t)=>{const s=Math.max(0,Math.round((now-t)/1000));return s<60?`${s}초 전`:s<3600?`${Math.floor(s/60)}분 전`:`${Math.floor(s/3600)}시간 전`};
+const nameOf=(s,i)=>esc(s.players[i]?.name||'?');
+function qText(e){return (e.k==='color'?`${COLORS[e.v].n} 카드`:`${CATNAME[e.v]} 카드`)+(e.side!=null?` (${e.side===0?'왼쪽':'오른쪽'})`:'')}
+function logLine(s,e){
+  const N=i=>`<b>${nameOf(s,i)}</b>`;
+  if(e.t==='start')return `${N(e.by)}부터 시작`;
+  if(e.t==='take')return `${N(e.by)} ← ${N(e.from)} 돋보기 가져옴`;
+  if(e.t==='q')return `${N(e.by)} → ${N(e.to)}: ${qText(e)}? <span class="ans">${e.ans}장</span>${e.secret?' <span class="tag">비밀</span>':''}`;
+  const gv=e.g!=null&&e.g>=0?` · 돋보기→${nameOf(s,e.g)}`:'';
+  if(e.t==='inf')return `${N(e.by)} 제보자 ${LETTERS[e.idx]} 확인 ${mini(s.inf[e.idx])}${gv}`;
+  if(e.t==='acc')return `${N(e.by)} 고발: ${e.cards.map(cname).join('·')} → ${e.ok?'<span class="tag win">정답</span>':'<span class="tag bad">틀림</span>'}${gv}`;
+  return '';
+}
+function roomHTML(r,now){
+  const s=r.state, ph={lobby:'모집 중',pick:'카드 고르는 중',play:'수사 중',over:'해결'}[r.phase]||r.phase;
+  const stale=r.phase!=='over'&&now-r.updated>10*60*1000;
+  const head=`<div class="rh"><span class="code">${esc(r.code)}</span>
+    <span class="pill ${r.phase==='play'?'play':r.phase==='over'?'over':''}">${ph}${r.phase==='over'&&s?` · ${nameOf(s,s.winner)}`:''}</span>
+    <span class="pill">${r.seats.length}명</span>${s&&r.phase==='play'?`<span class="pill">${s.turn}번째 차례</span>`:''}
+    <span class="sp"></span><span class="muted" style="font-size:.78rem">${ago(now,r.updated)}</span>${stale?'<span class="pill warn">10분 넘게 멈춤</span>':''}</div>`;
+  const ctl=confirm&&confirm.code===r.code
+    ?`<div class="rh"><span style="font-size:.85rem">${confirm.a==='delete'?'이 방을 지울까요? 학생 화면에서 방이 사라집니다.':'이 판을 끝내고 대기실로 돌릴까요?'}</span><button class="btn sm danger" data-act="do">네</button><button class="btn sm" data-act="cancel">아니요</button></div>`
+    :`<div class="rh"><button class="btn sm" data-act="ask" data-a="reset" data-code="${esc(r.code)}" ${r.phase==='lobby'?'disabled':''}>처음부터 (대기실로)</button><button class="btn sm danger" data-act="ask" data-a="delete" data-code="${esc(r.code)}">방 삭제</button></div>`;
+  if(!s){
+    return `<div class="room">${head}<div>${r.seats.map((n,i)=>`<span class="pill" style="margin:2px">${esc(n)}${i===r.hostSeat?' · 방장':''}</span>`).join('')||'<span class="muted">아무도 없음</span>'}</div>${ctl}</div>`;
+  }
+  if(r.phase==='pick'){
+    return `<div class="room">${head}<div class="scroll"><table class="ptable"><tr><th>이름</th><th>받은 5장</th><th>고름</th></tr>
+      ${s.players.map((p,i)=>`<tr><td class="nm">${esc(p.name)}</td><td>${s.hands[i].map(c=>mini(c)).join('')}</td><td>${r.picked[i]?'<span class="tag win">완료</span>':'<span class="tag">고르는 중</span>'}</td></tr>`).join('')}</table></div>${ctl}</div>`;
+  }
+  const accN=i=>s.log.filter(e=>e.t==='acc'&&e.by===i&&!e.ok).length;
+  const rows=s.players.map((p,i)=>{
+    const tags=[s.phase==='play'&&s.cur===i?'<span class="tag">차례</span>':'',s.winner===i?'<span class="tag win">승리</span>':'',accN(i)?`<span class="tag bad">오답 ${accN(i)}</span>`:''].join(' ');
+    return `<tr class="${s.phase==='play'&&s.cur===i?'cur':''}"><td class="nm">${esc(p.name)} ${tags}</td>
+      <td>${s.screens[i].map(c=>mini(c)).join('')}</td>
+      <td>${s.hidden[i].map(c=>mini(c)).join('')}</td>
+      <td class="num">${s.glasses?s.glasses[i]:'–'}${s.tokens&&s.tokens[i]?' <span class="tag">TS</span>':''}</td>
+      <td class="num">${s.peeks[i].map(x=>LETTERS[x]).join(' ')||'–'}</td></tr>`}).join('');
+  const recent=s.log.map((e,i)=>({e,i})).reverse();
+  const logItem=({e,i})=>`<li><span class="n">${String(i).padStart(2,'0')}</span>${logLine(s,e)}</li>`;
+  return `<div class="room${s.phase==='over'?' over':''}">${head}
+    <div class="scroll"><table class="ptable"><tr><th>이름</th><th>풀어야 할 사건</th><th>가림막 안</th><th>돋보기</th><th>본 제보자</th></tr>${rows}</table></div>
+    ${s.inf.length?`<div><span class="lbl">제보자</span> ${s.inf.map((c,i)=>`<span class="num muted">${LETTERS[i]}</span>${mini(c)}`).join(' ')}</div>`:''}
+    ${s.glasses?`<div class="muted" style="font-size:.8rem">공용 돋보기 ${s.supply}개</div>`:''}
+    <div><div class="lbl" style="margin-bottom:4px">최근 기록</div><ul class="log">${recent.slice(0,5).map(logItem).join('')}</ul>
+      ${recent.length>5?`<details data-k="${esc(r.code)}"${openLogs.has(r.code)?' open':''}><summary>전체 기록 ${recent.length}줄</summary><ul class="log" style="margin-top:4px">${recent.slice(5).map(logItem).join('')}</ul></details>`:''}</div>
+    ${ctl}</div>`;
+}
+const openLogs=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?openLogs.add(d.dataset.k):openLogs.delete(d.dataset.k)}},true);
+
+function render(){
+  const app=document.getElementById('app');
+  const top=`<div class="top"><div class="brand"><span class="n13">13</span><span class="tt">교사 화면</span></div><span class="sp"></span>`;
+  if(!key){
+    app.innerHTML=top+`<a class="btn" href="/">학생 화면으로</a></div>
+    <form class="login" id="login"><b>관리자 비밀번호</b><span class="muted" style="font-size:.85rem">Cloudflare에 ADMIN_KEY로 넣어 둔 값을 입력하세요. 이 기기에 기억됩니다.</span>
+      <input type="password" id="pw" autocomplete="current-password" required><button class="btn pri" type="submit">들어가기</button>
+      ${err?`<span style="color:var(--bad);font-size:.85rem">${esc(err.message)}</span>`:''}</form>`;
+    return;
+  }
+  const now=data?.now||Date.now();
+  let rooms=data?.rooms||[];
+  const cnt={lobby:0,pick:0,play:0,over:0};rooms.forEach(r=>cnt[r.phase]=(cnt[r.phase]||0)+1);
+  if(onlyActive)rooms=rooms.filter(r=>r.phase!=='lobby'||r.seats.length>0).filter(r=>now-r.updated<3*3600*1000);
+  const order={play:0,pick:1,lobby:2,over:3};
+  rooms=rooms.slice().sort((a,b)=>(order[a.phase]-order[b.phase])||a.code.localeCompare(b.code));
+  const scroll=window.scrollY;
+  app.innerHTML=top+`${err?`<span class="pill warn">연결 문제 · 다시 시도 중</span>`:`<span class="pill">3초마다 새로고침</span>`}
+      <label class="chk"><input type="checkbox" id="active" ${onlyActive?'checked':''}> 최근 3시간 방만</label>
+      <a class="btn sm" href="/" target="_blank" rel="noopener">학생 화면</a><button class="btn sm" data-act="logout">나가기</button></div>
+    <div class="summary"><span class="pill play">수사 중 ${cnt.play}</span><span class="pill">카드 고르는 중 ${cnt.pick}</span><span class="pill">모집 중 ${cnt.lobby}</span><span class="pill over">해결 ${cnt.over}</span></div>
+    ${rooms.length?`<div class="rooms">${rooms.map(r=>roomHTML(r,now)).join('')}</div>`:`<div class="empty">${data?'아직 열린 방이 없습니다. 모둠마다 한 명이 학생 화면에서 “새 방 만들기”를 누르면 여기에 나타납니다.':'불러오는 중…'}</div>`}`;
+  window.scrollTo(0,scroll);
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='login')return;e.preventDefault();
+  key=document.getElementById('pw').value.trim();if(!key)return;
+  try{await api('admin/rooms?hours=1');store.set('c13-admin',key);err=null;refresh()}
+  catch(x){err=x;key='';render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='active'){onlyActive=e.target.checked;store.set('c13-admin-active',onlyActive?'1':'0');render()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='logout'){key='';store.del('c13-admin');data=null;clearTimeout(timer);render()}
+  if(a==='ask'){confirm={code:b.dataset.code,a:b.dataset.a};render()}
+  if(a==='cancel'){confirm=null;render()}
+  if(a==='do'&&confirm){const c=confirm;confirm=null;try{await api('admin/act',{code:c.code,a:c.a});toast(c.a==='delete'?'방을 지웠습니다.':'대기실로 돌렸습니다.')}catch(x){toast(x.message)}refresh()}
+});
+refresh();
+</script>
+</body>
+</html>

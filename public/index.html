@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>13클루 수사본부</title>
+<meta name="description" content="13클루를 각자 휴대폰으로, 혹은 한 기기로 돌려가며 하는 사이트">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23243149'/%3E%3Ctext x='32' y='44' font-size='32' font-weight='800' text-anchor='middle' fill='%23d7a64c' font-family='serif'%3E13%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4e8ec; --panel:#f5f6f8; --ink:#18202e; --muted:#566072; --line:#c3cbd5;
+  --brass:#8f6216; --brass-soft:#f1e5cc; --on-brass:#fffaf0;
+  --card:#fffdf8; --back:#243149; --back2:#2f3f5c; --felt:#dfe4ea;
+  --good:#2c7443; --good-soft:#dcefe2; --bad:#ad3535; --bad-soft:#f6dede;
+  --shade:rgba(24,32,46,.07); --focus:#2f63c9;
+  --f-disp:'Hahmlet','Nanum Myeongjo','AppleMyungjo',serif;
+  --f-body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --f-num:'IBM Plex Mono',ui-monospace,'SFMono-Regular',monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#10141b; --panel:#181e27; --ink:#e6e9ef; --muted:#97a1b1; --line:#2b3441;
+  --brass:#d7a64c; --brass-soft:#3a2f1b; --on-brass:#1a1408;
+  --card:#222a36; --back:#2a3956; --back2:#33456a; --felt:#141a22;
+  --good:#6cc48a; --good-soft:#1b3324; --bad:#ec7b7b; --bad-soft:#3a1d1f;
+  --shade:rgba(0,0,0,.25); --focus:#7aa2ff; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:1200px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0}
+h2{font-size:1.15rem;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.lbl{font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .n13{font-family:var(--f-disp);font-weight:800;font-size:2.1rem;line-height:1;color:var(--brass)}
+.brand .tt{font-family:var(--f-disp);font-weight:700;font-size:1.25rem}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.82rem}
+.pill.turn{background:var(--brass);color:var(--on-brass);border-color:var(--brass);font-weight:600}
+.pill.warn{border-color:var(--bad);color:var(--bad)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:.92rem}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.pri{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
+.btn.pri:hover:not(:disabled){filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.panel>.hd{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.panel>.hd .sp{flex:1}
+
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0;width:100%}
+input.code{font-family:var(--f-num);letter-spacing:.15em;text-transform:uppercase}
+label.chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.table{background:var(--felt);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+@media (max-width:420px){.table{grid-template-columns:minmax(0,1fr);padding:10px}}
+.seat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.seat.cur{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}
+.seat .who{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.seat .who b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .who .sp{flex:1}
+.tag{font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--brass-soft);color:var(--brass);font-weight:700;white-space:nowrap}
+.tag.me{background:var(--ink);color:var(--panel)}
+.glass{display:inline-flex;align-items:center;gap:2px;color:var(--brass)}
+.glass svg{width:16px;height:16px}
+.cards{display:flex;gap:6px;flex-wrap:wrap}
+
+.card{--s:#888;--sg:#fff;position:relative;width:74px;aspect-ratio:5/7;max-width:100%;border-radius:7px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;font-size:12px;flex:none;text-align:center;padding:0}
+.card .band{height:30%;background:var(--s);color:var(--sg);display:grid;place-items:center}
+.card .band .disc{width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--s),0 0 0 3px var(--sg)}
+.card .band .disc svg{width:17px;height:17px}
+.card.sm .band .disc{width:21px;height:21px}.card.sm .band .disc svg{width:14px;height:14px}
+.card .nm{font-weight:700;line-height:1.2;padding:6px 3px 0;word-break:keep-all}
+.card .ct{font-size:10.5px;color:var(--muted);margin-top:auto;padding-bottom:6px}
+.card.sm{width:58px;font-size:11px}
+.card.sm .nm{padding-top:4px}
+.card.back{background:repeating-linear-gradient(45deg,var(--back) 0 6px,var(--back2) 6px 12px);border-color:var(--back);display:grid;place-items:center}
+.card.back span{font-family:var(--f-disp);font-weight:800;color:#e9dcc0;font-size:1.25rem}
+.card.back small{display:block;font-family:var(--f-body);font-size:10px;color:#c9d3e6;font-weight:500}
+button.card{cursor:pointer}
+button.card.sel{outline:3px solid var(--brass);outline-offset:1px}
+.side{font-size:.7rem;color:var(--muted);text-align:center;margin-top:3px}
+.ci{display:inline-grid;place-items:center;width:15px;height:15px;flex:none;vertical-align:-3px}
+.ci svg{width:100%;height:100%}
+
+.inf{display:flex;gap:8px;flex-wrap:wrap}
+.inf .slot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.inf .letter{font-family:var(--f-disp);font-weight:800;color:var(--brass)}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--brass)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip .ci{width:14px;height:14px}
+.sw{width:12px;height:12px;border-radius:50%;background:var(--s);border:1px solid rgba(0,0,0,.25);flex:none}
+.flash{border-radius:10px;padding:12px 14px;background:var(--brass-soft);border:1px solid var(--brass);font-weight:600}
+.flash.good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.flash.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.confirm{border:1px dashed var(--brass);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+
+.book{overflow-x:auto}
+.book table{border-collapse:separate;border-spacing:3px;min-width:100%}
+.book th{font-size:.7rem;font-weight:600;color:var(--muted);padding:2px}
+.book th .sw{margin:0 auto 2px;width:14px;height:14px}
+.book td.rh{font-family:var(--f-disp);font-weight:700;font-size:.85rem;padding-right:4px;white-space:nowrap}
+.book td.rh .rhc{display:flex;flex-direction:column;gap:2px;font-family:var(--f-body);font-weight:500;font-size:.68rem;color:var(--muted);margin-top:3px}
+.book td.rh .rhc span{display:flex;align-items:center;gap:3px}
+.book td.rh .rhc .ci{width:13px;height:13px;color:var(--ink)}
+.cell{width:100%;min-width:54px;height:62px;border-radius:6px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;position:relative;font-size:11px;line-height:1.15;border-top:4px solid var(--s)}
+.cell .cell-i{width:14px;height:14px;margin-bottom:1px;color:var(--ink)}
+.cell .cn{font-weight:600;word-break:keep-all}
+.cell .cc{font-size:9.5px;color:var(--muted)}
+.cell .mk{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-disp);font-weight:800;font-size:1.7rem;pointer-events:none}
+.cell.seen{background:repeating-linear-gradient(135deg,var(--card) 0 5px,var(--shade) 5px 7px);color:var(--muted)}
+.cell.seen .cn{text-decoration:line-through}
+.cell.seen .cell-i{color:var(--muted)}
+.cell.m-x .mk{color:var(--bad)}
+.cell.m-o .mk{color:var(--good)}
+.cell.m-q .mk{color:var(--brass)}
+.cell.m-x .cn,.cell.m-x .cc{opacity:.35}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:8px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.log li{padding:7px 10px;border-radius:8px;background:var(--bg);font-size:.88rem;min-width:0;overflow-wrap:anywhere}
+.log li .n{font-family:var(--f-num);color:var(--muted);font-size:.75rem;margin-right:6px}
+.log li.mine{border-left:3px solid var(--brass)}
+.ans{font-family:var(--f-num);font-weight:600;color:var(--brass)}
+
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;margin:8px 0 22px}
+.hero .big{font-family:var(--f-disp);font-weight:800;font-size:clamp(4rem,12vw,7rem);line-height:.85;color:var(--brass)}
+.hero h1{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800}
+.hero p{margin:6px 0 0;max-width:56ch;color:var(--muted)}
+@media (max-width:520px){.hero{grid-template-columns:minmax(0,1fr);gap:4px}}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.gl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);flex-wrap:wrap}
+.gl li .sp{flex:1}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.bigcode{font-family:var(--f-num);font-weight:600;font-size:2rem;letter-spacing:.2em;color:var(--brass)}
+details.rules{margin-top:16px}
+details.rules summary{cursor:pointer;font-weight:600}
+details.rules ul{margin:10px 0 0;padding-left:20px;max-width:72ch}
+details.rules li{margin-bottom:4px}
+
+.curtain{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:repeating-linear-gradient(45deg,var(--back) 0 10px,var(--back2) 10px 20px);border-radius:16px;padding:32px 20px;color:#eef1f7}
+.curtain h2{font-size:1.6rem;color:#f4e6c6}
+.curtain p{margin:0;max-width:40ch;color:#c9d3e6}
+.curtain .box{background:rgba(0,0,0,.35);padding:12px 16px;border-radius:10px;max-width:46ch}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+import {COLORS,NAMES,CATNAME,TYPENAME,CATS,LETTERS,ORDER,cinfo,cname,shuffle,startState,validPick,finalize,visibleTo,apply} from './engine.js';
+
+/* ===================== 그림 ===================== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GLASS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>';
+const CATICON={
+  M:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7.6" y="1.2" width="8.8" height="5.6" rx="1"/><rect x="5" y="6.2" width="14" height="1.9" rx=".95"/><circle cx="12" cy="11.9" r="3.5"/><path d="M4.4 22.5c0-4.2 3.4-6.9 7.6-6.9s7.6 2.7 7.6 6.9z"/></svg>',
+  F:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4.6" r="2.3"/><circle cx="12" cy="10.2" r="3.6"/><path d="M8.6 15.2h6.8l4.1 7.3h-15z"/></svg>',
+  IN:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M2.5 22V9.6L12 2.5l9.5 7.1V22zM6.6 11.2h3.6v3.4H6.6zm7.2 0h3.6v3.4h-3.6zm-7.2 5.4h3.6v3.4H6.6zm7.2 0h3.6V22h-3.6z"/></svg>',
+  OUT:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c-3.3 3.6-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-2.7-7.4-6-11z"/><rect x="10.9" y="15" width="2.2" height="7.5" rx=".6"/></svg>',
+  NEAR:'<svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(-30 12 12)"><rect x="11.2" y="2.5" width="2.3" height="20" rx="1.15"/><path d="M11.6 4.2 6.3 2.6C3.8 6.3 3.8 11.6 6.3 15.3l5.3-1.8z"/></g></svg>',
+  FAR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 18.5 5.5"/><path d="M21 3l-7.4 1.9 5.5 5.5z" fill="currentColor"/><path d="M4 20l.6-4.4M4 20l4.4-.6M6.6 17.4l.5-3.6M6.6 17.4l3.6-.5"/></svg>'};
+const catIcon=(cat,cls)=>`<span class="ci${cls?' '+cls:''}" title="${CATNAME[cat]}" aria-hidden="true">${CATICON[cat]}</span>`;
+function cardHTML(id,o={}){
+  const k=cinfo(id),col=COLORS[k.c];
+  const tag=o.act?'button':'div';
+  const attrs=o.act?` type="button" data-act="${o.act}" data-id="${id}"`:'';
+  return `<${tag} class="card${o.sm?' sm':''}${o.sel?' sel':''}" style="--s:${col.h};--sg:${col.g}"${attrs} title="${col.n} ${k.name} · ${CATNAME[k.cat]}">
+    <span class="band"><span class="disc">${CATICON[k.cat]}</span></span><span class="nm">${k.name}</span><span class="ct">${col.n} · ${CATNAME[k.cat]}</span></${tag}>`;
+}
+const backHTML=(txt,sm)=>`<div class="card back${sm?' sm':''}"><span>${txt||'?'}<small>${sm?'':'13 CLUES'}</small></span></div>`;
+const glassHTML=n=>`<span class="glass" title="돋보기 ${n}개">${GLASS}<span class="num">×${n}</span></span>`;
+function qText(e){
+  const what=e.k==='color'?`${COLORS[e.v].n} 카드`:`${CATNAME[e.v]} 카드`;
+  return what+(e.side!=null?` (${e.side===0?'왼쪽':'오른쪽'} 카드 포함)`:'');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ===================== 상태 ===================== */
+let mode='home';                 // home | online | local
+const me={name:store.get('c13-name','')};
+let rooms=store.get('c13-rooms',{});   // 방 코드 → 내 입장권(token)
+let ui=freshUI();
+function freshUI(){return {tab:'q',q:{to:null,k:null,v:null,side:0,secret:false},acc:[null,null,null],accConfirm:false,infSel:null,pick:[],flash:null,busy:false,confirm:null}}
+let secretOpt=false;
+let dealPick=store.get('c13-dealpick',false);
+let joinCode=new URLSearchParams(location.search).get('r')||'';
+let on={code:null,view:null,ver:0,err:null,timer:null,logLen:0};
+let local=store.get('c13-local',null);
+let setupNames=store.get('c13-setup',['','','','']);
+
+function bookKey(seat){return mode==='online'?`c13-book-${on.code}-${on.view?.state?.start}-${seat}`:`c13-book-L${local&&local.id}-${seat}`}
+function getMarks(seat){return store.get(bookKey(seat),{})}
+function cycleMark(seat,id){const m=getMarks(seat);const nx={'':'x','x':'o','o':'q','q':''}[m[id]||''];if(nx)m[id]=nx;else delete m[id];store.set(bookKey(seat),m)}
+
+/* ===================== 그리기 ===================== */
+function render(){
+  const app=document.getElementById('app');
+  const a=document.activeElement,fid=a&&a.id,sel=a&&a.selectionStart;
+  app.innerHTML=mode==='home'?viewHome():mode==='online'?viewOnline():viewLocal();
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}
+}
+function topBar(extra){
+  return `<div class="top"><div class="brand"><span class="n13">13</span><span class="tt">클루 수사본부</span></div><span class="sp"></span>${extra||''}</div>`;
+}
+const dealChips=()=>`<div class="chips" role="radiogroup" aria-label="카드 배분 방식"><button class="chip${!dealPick?' on':''}" data-act="deal" data-v="0">무작위 배분</button><button class="chip${dealPick?' on':''}" data-act="deal" data-v="1">직접 골라 주기 (공식 규칙)</button></div>`;
+function viewHome(){
+  const names=setupNames.map((n,i)=>`<input type="text" id="setup${i}" data-setup="${i}" maxlength="10" placeholder="탐정 ${i+1}" value="${esc(n)}">`).join('');
+  const recent=Object.keys(rooms).slice(-3).reverse();
+  return topBar()+`
+  <section class="hero"><div class="big">13</div><div><h1>각자의 사건, 각자의 범인</h1>
+    <p>남의 가림막은 다 보이는데 내 것만 안 보입니다. 질문과 제보자, 고발로 내 사건의 인물·장소·흉기를 먼저 맞히는 사람이 이깁니다. 목격자의 답은 사이트가 자동으로 정확하게 셉니다.</p></div></section>
+  <div class="homegrid">
+    <section class="panel"><div class="hd"><h2>각자 휴대폰으로</h2><span class="muted small">가입 없이 방 코드로</span></div>
+      <div class="stack">
+        <div><label class="lbl" for="nm">내 이름</label><input type="text" id="nm" maxlength="12" placeholder="예: 홈즈" value="${esc(me.name)}"></div>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:1;min-width:140px"><label class="lbl" for="jc">방 코드로 참가</label><input type="text" id="jc" class="code" maxlength="5" placeholder="ABCDE" value="${esc(joinCode)}" autocomplete="off" autocapitalize="characters"></div>
+          <button class="btn pri" data-act="joinCode" ${ui.busy?'disabled':''}>참가</button>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:12px" class="stack">
+          <div><div class="lbl">새 방 설정 · 사건 카드 배분</div>${dealChips()}</div>
+          <label class="chk small"><input type="checkbox" id="secretOpt" ${secretOpt?'checked':''}> 탑 시크릿 변형 사용 (3인 이상)</label>
+          <div class="row"><button class="btn" data-act="create" ${ui.busy?'disabled':''}>새 방 만들기</button></div>
+        </div>
+        ${recent.length?`<div><div class="lbl">최근 들어간 방</div><div class="chips">${recent.map(c=>`<button class="chip" data-act="enter" data-code="${esc(c)}"><span class="num">${esc(c)}</span></button>`).join('')}</div></div>`:''}
+      </div></section>
+    <section class="panel"><div class="hd"><h2>한 기기로</h2><span class="muted small">돌려가며</span></div>
+      <div class="stack">
+        <p class="muted small" style="margin:0">자기 차례에만 화면을 보고, 끝나면 다음 사람에게 넘깁니다. 빈칸은 빠집니다 (2~6명).</p>
+        <div class="names">${names}</div>
+        <div><div class="lbl">사건 카드 배분</div>${dealChips()}</div>
+        <div class="row">
+          <button class="btn sm ghost" data-act="setupAdd" ${setupNames.length>=6?'disabled':''}>+ 자리 추가</button>
+          <button class="btn sm ghost" data-act="setupDel" ${setupNames.length<=2?'disabled':''}>− 자리 빼기</button>
+          <label class="chk small"><input type="checkbox" id="secretOptL" ${secretOpt?'checked':''}> 탑 시크릿</label>
+        </div>
+        <div class="row"><button class="btn pri" data-act="localNew">시작</button>
+          ${local&&local.st&&local.st.phase!=='over'?`<button class="btn" data-act="localResume">이어서 하기</button>`:''}</div>
+      </div></section>
+  </div>
+  ${rulesHTML()}`;
+}
+function rulesHTML(){
+  return `<details class="rules panel"><summary>규칙 요약</summary><ul>
+  <li><b>준비</b> 인원+4가지 색만 씁니다(3인 7색 … 6인 10색, 2인 6색). 각자 인물·장소·흉기 1장씩과 무작위 2장, 총 5장을 받습니다. 그중 인물·장소·흉기 1장씩이 <b>왼쪽 사람(다음 차례)</b>의 가림막에 꽂히고, 남은 2장은 내 가림막 안에 둡니다. 무작위 배분이면 사이트가 정해 주고, ‘직접 골라 주기’(공식 규칙)면 내가 3장을 고릅니다. 남은 카드는 제보자(A, B, …)가 됩니다.</li>
+  <li><b>목표</b> 내 가림막 바깥에 꽂힌 인물·장소·흉기를 맞히면 승리. 보이는 카드와 제거된 색을 지우면 13칸이 남습니다.</li>
+  <li><b>차례</b> 돋보기가 없으면 공용에서 1개(공용이 비면 원하는 사람에게서) 가져온 뒤, 가진 돋보기를 모두 씁니다. 돋보기 1개 = 행동 1번.</li>
+  <li><b>질문</b> 돋보기를 원하는 사람에게 주고, 한 가지 색이나 분류(남성/여성, 실내/야외, 근접/원거리)의 카드가 몇 장 보이는지 묻습니다. 그 사람은 다른 사람들의 가림막 카드와 자기 가림막 안 2장을 셉니다.</li>
+  <li><b>제보자</b> 돋보기를 돋보기 없는 사람(여럿이면 시계방향으로 가장 가까운 사람, 없으면 공용)에게 주고 제보자 카드 1장을 몰래 봅니다. 6인 게임에서는 못 씁니다.</li>
+  <li><b>고발</b> 돋보기를 같은 방식으로 주고 인물·장소·흉기를 하나씩 말합니다. 보이는 카드는 말할 수 없습니다. 맞으면 승리, 틀리면 남은 돋보기를 공용에 버리고 차례가 끝납니다.</li>
+  <li><b>2인</b> 돋보기 없이 차례마다 행동 1번. 질문할 때 상대 가림막 안의 왼쪽 또는 오른쪽 카드 한 장만 포함해 세게 합니다.</li>
+  <li><b>탑 시크릿 변형</b> 각자 1회, 질문과 답을 둘만 볼 수 있습니다.</li>
+  </ul></details>`;
+}
+
+/* ----- 게임 화면 (온라인/한 기기 공통) ----- */
+function nameOf(s,i){return s.players[i]?.name||`탐정 ${i+1}`}
+function viewTable(s,seat){
+  const over=s.phase==='over';
+  const seats=s.players.map((p,i)=>{
+    const mine=i===seat, showBack=mine&&!over;
+    const cards=s.screens[i].map(c=>showBack||c==='?'?backHTML('?'):cardHTML(c)).join('');
+    const tags=[mine?`<span class="tag me">나</span>`:'', seat>=0&&!mine&&i===(seat+1)%s.P?`<span class="tag">내가 꽂아준 사람</span>`:'', over&&s.winner===i?`<span class="tag">해결!</span>`:''].join('');
+    return `<div class="seat${s.cur===i&&!over?' cur':''}">
+      <div class="who"><b>${esc(p.name)}</b>${tags}<span class="sp"></span>
+        ${s.glasses?glassHTML(s.glasses[i]):''}${s.tokens&&s.tokens[i]?`<span class="tag" title="탑 시크릿 토큰">TS</span>`:''}</div>
+      <div class="cards">${cards}</div>
+      ${over?`<div class="small muted">가림막 안: ${s.hidden[i].map(cname).join(', ')}</div>`:''}
+    </div>`}).join('');
+  return `<div class="table">${seats}</div>`;
+}
+function viewBehind(s,seat){
+  if(seat<0)return '';
+  const two=s.P===2;
+  const cards=s.hidden[seat].map((c,i)=>`<div>${cardHTML(c)}${two?`<div class="side">${i===0?'왼쪽':'오른쪽'}</div>`:''}</div>`).join('');
+  const infs=s.inf.map((c,i)=>{const seen=c&&s.peeks[seat].includes(i);return `<div class="slot"><span class="letter">${LETTERS[i]}</span>${seen?cardHTML(c,{sm:1}):backHTML(LETTERS[i],1)}</div>`}).join('');
+  return `<div class="row" style="align-items:flex-start;gap:24px">
+    <div><div class="lbl" style="margin-bottom:6px">내 가림막 안 (나만 봄)</div><div class="cards">${cards}</div></div>
+    ${s.inf.length?`<div style="min-width:0"><div class="lbl" style="margin-bottom:6px">제보자 ${s.P===6?'(6인: 사용 불가)':''}</div><div class="inf">${infs}</div></div>`:''}
+  </div>`;
+}
+function logLine(s,e,seat){
+  const N=i=>`<b>${esc(nameOf(s,i))}</b>`;
+  if(e.t==='start')return `${N(e.by)}부터 수사를 시작합니다.`;
+  if(e.t==='take')return `${N(e.by)}이(가) ${N(e.from)}에게서 돋보기를 가져갔습니다.`;
+  if(e.t==='q'){
+    if(e.secret&&(e.ans==null||(seat!==e.by&&seat!==e.to)))return `${N(e.by)} → ${N(e.to)}: 탑 시크릿 질문 (비공개)`;
+    return `${N(e.by)} → ${N(e.to)}: “${qText(e)} 몇 장 보여요?” <span class="ans">${e.ans}장</span>${e.secret?' <span class="tag">TS</span>':''}`;
+  }
+  const gv=e.g!=null&&e.g>=0?` (돋보기 → ${esc(nameOf(s,e.g))})`:'';
+  if(e.t==='inf'){const c=s.inf[e.idx];return `${N(e.by)}이(가) 제보자 ${LETTERS[e.idx]}를 확인했습니다${gv}.${seat===e.by&&c?` <span class="ans">${COLORS[cinfo(c).c].n} ${cname(c)}</span>`:''}`}
+  if(e.t==='acc')return `${N(e.by)}의 고발: ${e.cards.map(cname).join(' · ')} → ${e.ok?'<b style="color:var(--good)">정답!</b>':'<b style="color:var(--bad)">틀림</b>'}${gv}`;
+  return '';
+}
+function viewLog(s,seat){
+  const items=s.log.map((e,i)=>({e,i})).reverse().slice(0,80);
+  return `<ul class="log">${items.map(({e,i})=>`<li class="${e.by===seat?'mine':''}"><span class="n">${String(i).padStart(2,'0')}</span>${logLine(s,e,seat)}</li>`).join('')}</ul>`;
+}
+function viewBook(s,seat){
+  const vis=visibleTo(s,seat);
+  s.peeks[seat].forEach(i=>{if(s.inf[i])vis.add(s.inf[i])});
+  const marks=getMarks(seat);
+  const head=`<tr><th></th>${Array.from({length:s.C},(_,c)=>`<th style="--s:${COLORS[c].h}"><div class="sw"></div>${COLORS[c].n}</th>`).join('')}</tr>`;
+  const counts=[];
+  const rows=ORDER.split('').map(t=>{
+    let left=0;
+    const cells=Array.from({length:s.C},(_,c)=>{
+      const id=t+c,k=cinfo(id),seen=vis.has(id),m=marks[id]||'';
+      if(!seen&&m!=='x')left++;
+      const mk={x:'✕',o:'○',q:'?'}[m]||'';
+      return `<td><button type="button" class="cell${seen?' seen':''}${m?' m-'+m:''}" style="--s:${COLORS[c].h}" data-act="mark" data-id="${id}" aria-label="${k.name} 표시 바꾸기">${catIcon(k.cat,'cell-i')}<span class="cn">${k.name}</span><span class="cc">${CATNAME[k.cat]}</span><span class="mk">${mk}</span></button></td>`}).join('');
+    counts.push(`<span class="pill">${TYPENAME[t]} 후보 <b class="num">${left}</b></span>`);
+    return `<tr><td class="rh"><div>${TYPENAME[t]}</div><div class="rhc">${CATS[t].map(x=>`<span>${catIcon(x)}${CATNAME[x]}</span>`).join('')}</div></td>${cells}</tr>`}).join('');
+  return `<div class="book"><table>${head}${rows}</table></div>
+    <div class="counts">${counts.join('')}</div>
+    <div class="legend"><span>빗금 = 내 눈에 보이는 카드(내 사건 아님)</span><span>칸을 누르면 ✕ → ○ → ? → 지움</span></div>`;
+}
+function viewActions(s,seat,ctx){
+  if(s.phase==='over'){
+    const w=s.winner;
+    return `<div class="flash good">${esc(nameOf(s,w))}이(가) 사건을 해결했습니다! 정답: ${s.screens[w].map(cname).join(' · ')}</div>
+      <div class="row" style="margin-top:12px">${ctx.overButtons||''}</div>`;
+  }
+  const flash=ui.flash?`<div class="flash ${ui.flash.cls||''}" style="margin-bottom:12px">${ui.flash.html}</div>`:'';
+  if(seat<0)return `<p class="muted">관전 중입니다. 지금은 <b>${esc(nameOf(s,s.cur))}</b>의 차례입니다.</p>`;
+  if(s.cur!==seat)return flash+`<p class="muted" style="margin:0">지금은 <b>${esc(nameOf(s,s.cur))}</b>의 차례입니다. 질문 결과는 수사 기록에 바로 나타납니다.</p>`;
+  const two=s.P===2,dis=ui.busy?'disabled':'';
+  if(s.needTake){
+    const donors=s.players.map((p,i)=>i!==seat&&s.glasses[i]>0?`<button class="chip" data-act="take" data-i="${i}" ${dis}>${esc(p.name)} ${glassHTML(s.glasses[i])}</button>`:'').join('');
+    return flash+`<p style="margin-top:0">공용 돋보기가 다 떨어졌습니다. 누구에게서 가져올까요?</p><div class="chips">${donors}</div>`;
+  }
+  const tabs=[['q','질문'],['inf','제보자'],['acc','고발']].filter(([k])=>k!=='inf'||s.P!==6)
+    .map(([k,n])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-t="${k}">${n}</button>`).join('');
+  let body='';
+  if(ui.tab==='q'){
+    const q=ui.q;
+    const wit=s.players.map((p,i)=>i===seat?'':`<button class="chip${q.to===i?' on':''}" data-act="qto" data-i="${i}">${esc(p.name)}</button>`).join('');
+    const cols=Array.from({length:s.C},(_,c)=>`<button class="chip${q.k==='color'&&q.v===c?' on':''}" data-act="qk" data-k="color" data-v="${c}"><span class="sw" style="--s:${COLORS[c].h}"></span>${COLORS[c].n}</button>`).join('');
+    const cats=Object.keys(CATNAME).map(v=>`<button class="chip${q.k==='cat'&&q.v===v?' on':''}" data-act="qk" data-k="cat" data-v="${v}">${catIcon(v)}${CATNAME[v]}</button>`).join('');
+    const side=two?`<div><div class="lbl">상대 가림막 안 어느 카드를 포함할까요?</div><div class="chips"><button class="chip${q.side===0?' on':''}" data-act="qside" data-v="0">왼쪽 카드</button><button class="chip${q.side===1?' on':''}" data-act="qside" data-v="1">오른쪽 카드</button></div></div>`:'';
+    const ts=s.tokens&&s.tokens[seat]?`<label class="chk small"><input type="checkbox" id="qsecret" ${q.secret?'checked':''}> 탑 시크릿으로 묻기 (1회)</label>`:'';
+    const ready=q.to!=null&&q.k;
+    body=`<div class="stack">
+      <div><div class="lbl">누구에게 물을까요?</div><div class="chips">${wit}</div></div>
+      <div><div class="lbl">무엇을 물을까요? — 색</div><div class="chips">${cols}</div></div>
+      <div><div class="lbl">— 또는 분류</div><div class="chips">${cats}</div></div>
+      ${side}${ts}
+      <div class="row"><button class="btn pri" data-act="ask" ${ready&&!ui.busy?'':'disabled'}>${ready?`${esc(nameOf(s,q.to))}에게 “${qText({k:q.k,v:q.v,side:two?q.side:null})}” 묻기`:'목격자와 질문을 고르세요'}</button></div>
+    </div>`;
+  }else if(ui.tab==='inf'){
+    const slots=s.inf.map((c,i)=>{const seen=s.peeks[seat].includes(i);return `<button class="chip${ui.infSel===i?' on':''}" data-act="infsel" data-i="${i}">${LETTERS[i]}${seen?' (본 카드)':''}</button>`}).join('');
+    const to=two?null:(()=>{for(let i=1;i<s.P;i++){const t=(seat+i)%s.P;if(s.glasses[t]===0)return t}return -1})();
+    const giveTxt=two?'':to>=0?`돋보기는 <b>${esc(nameOf(s,to))}</b>에게 갑니다.`:'돋보기는 공용으로 돌아갑니다.';
+    body=`<div class="stack"><div class="chips">${slots}</div><p class="small muted" style="margin:0">${giveTxt}</p>
+      <div class="row"><button class="btn pri" data-act="peek" ${ui.infSel!=null&&!ui.busy?'':'disabled'}>제보자 ${ui.infSel!=null?LETTERS[ui.infSel]:''} 몰래 보기</button></div></div>`;
+  }else{
+    const vis=visibleTo(s,seat),peeked=new Set(s.peeks[seat].map(i=>s.inf[i]).filter(Boolean));
+    const marks=getMarks(seat);
+    const rows=ORDER.split('').map((t,ti)=>{
+      const opts=[];for(let c=0;c<s.C;c++){const id=t+c;if(!vis.has(id))opts.push(id)}
+      return `<div><div class="lbl">${TYPENAME[t]}</div><div class="chips">${opts.map(id=>`<button class="chip${ui.acc[ti]===id?' on':''}" data-act="accpick" data-ti="${ti}" data-id="${id}"><span class="sw" style="--s:${COLORS[cinfo(id).c].h}"></span>${catIcon(cinfo(id).cat)}${cname(id)}${marks[id]==='o'?' ○':marks[id]==='x'?' ✕':''}${peeked.has(id)?' (제보자)':''}</button>`).join('')}</div></div>`}).join('');
+    const ready=ui.acc.every(Boolean);
+    body=`<div class="stack">${rows}
+      ${ui.accConfirm&&ready?`<div class="confirm"><b>“${ui.acc.map(cname).join(', ')}” 맞습니까?</b><span class="small muted">틀리면 남은 돋보기를 공용에 버리고 차례가 끝납니다.</span>
+        <div class="row"><button class="btn pri" data-act="accuse" ${dis}>고발합니다</button><button class="btn ghost" data-act="accCancel">다시 생각</button></div></div>`
+      :`<div class="row"><button class="btn pri" data-act="accAsk" ${ready?'':'disabled'}>${ready?'고발하기…':'인물·장소·흉기를 하나씩 고르세요'}</button></div>`}
+    </div>`;
+  }
+  return flash+`<div class="row" style="justify-content:space-between;margin-bottom:6px"><b>내 차례</b><span class="pill">${two?'행동 1번':glassHTML(s.glasses[seat])+' 남음'}</span></div><div class="tabs">${tabs}</div>${body}`;
+}
+function viewPlay(s,seat,ctx){
+  const status=s.phase==='over'?`<span class="pill">종료</span>`:`<span class="pill${s.cur===seat?' turn':''}">${s.cur===seat?'내 차례':esc(nameOf(s,s.cur))+'의 차례'}</span>`;
+  const supply=s.P===2?'':`<span class="pill">공용 ${glassHTML(s.supply)}</span>`;
+  return topBar(`${ctx.badge||''}${status}${supply}${ctx.leave||''}`)+`
+  <div class="grid">
+    <div class="stack">
+      <section class="panel"><div class="hd"><h2>테이블</h2><span class="muted small">앉은 순서 = 차례 순서 · 내 사건은 뒷면으로 보입니다</span></div>${viewTable(s,seat)}
+        ${seat>=0?`<div style="margin-top:14px">${viewBehind(s,seat)}</div>`:''}</section>
+      <section class="panel">${viewActions(s,seat,ctx)}</section>
+    </div>
+    <div class="stack">
+      ${seat>=0?`<section class="panel"><div class="hd"><h2>수사 노트</h2><span class="sp"></span><span class="muted small">${esc(nameOf(s,seat))}</span></div>${viewBook(s,seat)}</section>`:''}
+      <section class="panel"><div class="hd"><h2>수사 기록</h2></div>${viewLog(s,seat)}</section>
+    </div>
+  </div>${ctx.footer||''}${rulesHTML()}`;
+}
+function viewPick(s,seat,picked,done,ctx){
+  const status=`<span class="pill">카드 고르기</span>`;
+  if(seat<0||picked){
+    const list=s.players.map((p,i)=>`<li><b>${esc(p.name)}</b><span class="sp"></span><span class="tag">${done[i]?'완료':'고르는 중'}</span></li>`).join('');
+    return topBar(status+(ctx.leave||''))+`<section class="panel" style="max-width:560px"><div class="hd"><h2>${seat<0?'관전 중':'선택 완료'}</h2></div>
+      <p class="muted">모두 고르면 수사가 시작됩니다.</p><ul class="gl">${list}</ul></section>${ctx.footer||''}`;
+  }
+  const hand=s.hands[seat],left=nameOf(s,(seat+1)%s.P);
+  const sel=ui.pick;
+  const cards=hand.map(c=>cardHTML(c,{act:'pick',sel:sel.includes(c)})).join('');
+  const ok=validPick(hand,sel);
+  const suits=new Set(sel.map(c=>cinfo(c).c));
+  const warn=ok&&suits.size===1?`<p class="small" style="color:var(--bad);margin:0">세 장이 모두 같은 색입니다. 이렇게도 할 수 있지만 상대가 너무 쉽게 맞힐 수 있어요.</p>`:'';
+  return topBar(status+(ctx.leave||''))+`<section class="panel" style="max-width:720px"><div class="hd"><h2>${esc(nameOf(s,seat))}의 카드 5장</h2></div>
+    <div class="stack">
+      <p style="margin:0">인물·장소·흉기를 <b>한 장씩</b> 골라 주세요. 고른 3장은 <b>${esc(left)}</b>의 사건이 되고, 남은 2장은 내 가림막 안에 둡니다.</p>
+      <div class="cards">${cards}</div>${warn}
+      <div class="row"><button class="btn pri" data-act="pickDone" ${ok&&!ui.busy?'':'disabled'}>이 3장을 ${esc(left)}에게</button><button class="btn ghost" data-act="pickRandom">아무거나 골라줘</button></div>
+    </div></section>${ctx.footer||''}`;
+}
+
+/* ===================== 한 기기 모드 ===================== */
+function saveLocal(){store.set('c13-local',local)}
+function viewLocal(){
+  const s=local.st;
+  const leave=`<button class="btn sm ghost" data-act="home">나가기</button>`;
+  const badge=`<span class="pill">한 기기</span>`;
+  if(local.handoff){
+    return topBar(badge+leave)+`<div class="curtain"><h2>차례 끝</h2><div class="box">${local.handoff}</div>
+      <p>화면을 가리고 다음 사람에게 넘겨 주세요.</p><button class="btn pri" data-act="lHandoff">넘기기</button></div>`;
+  }
+  if(s.phase==='pick'){
+    const seat=local.pickSeat;
+    if(local.curtain!==`pick${seat}`)return topBar(badge+leave)+`<div class="curtain"><h2>${esc(nameOf(s,seat))} 차례</h2><p>다른 사람은 화면을 보지 마세요. 카드 5장 중 3장을 골라 왼쪽 사람에게 줍니다.</p><button class="btn pri" data-act="lReveal" data-k="pick${seat}">${esc(nameOf(s,seat))}입니다, 보기</button></div>`;
+    return viewPick(s,seat,false,[],{leave});
+  }
+  if(s.phase==='play'){
+    const key=`turn${s.turn}`;
+    if(local.curtain!==key)return topBar(badge+leave)+`<div class="curtain"><h2>${esc(nameOf(s,s.cur))} 차례</h2><p>다른 사람은 화면을 보지 마세요. 화면에 다른 사람들의 사건 카드가 나옵니다.</p><button class="btn pri" data-act="lReveal" data-k="${key}">${esc(nameOf(s,s.cur))}입니다, 보기</button></div>`;
+    return viewPlay(s,s.cur,{leave,badge});
+  }
+  return viewPlay(s,-1,{leave,badge,overButtons:`<button class="btn pri" data-act="localAgain">같은 사람들로 다시</button><button class="btn" data-act="home">처음으로</button>`});
+}
+function localStart(names){
+  local={id:Date.now().toString(36),st:startState(names.map(n=>({name:n})),{secret:secretOpt,deal:dealPick?'pick':'random'}),pickSeat:0,curtain:null,handoff:null};
+  ui=freshUI();saveLocal();mode='local';render();
+}
+function localAct(act){
+  const s=local.st,before=s.cur,beforeTurn=s.turn;
+  try{local.st=apply(s,s.cur,act)}catch(e){toast(e.message);return}
+  const last=local.st.log[local.st.log.length-1];
+  const txt=logLine(local.st,last,before);
+  ui=Object.assign(freshUI(),{tab:ui.tab});
+  if(local.st.phase==='play'&&local.st.turn!==beforeTurn)local.handoff=txt;
+  else ui.flash={html:txt,cls:last.t==='acc'?(last.ok?'good':'bad'):''};
+  saveLocal();render();
+}
+
+/* ===================== 온라인 모드 ===================== */
+async function api(path,body){
+  const r=await fetch('/api/'+path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(d.error||`서버에 연결하지 못했습니다 (${r.status}).`),{status:r.status});
+  return d;
+}
+function saveRooms(){
+  const keys=Object.keys(rooms);if(keys.length>8)keys.slice(0,keys.length-8).forEach(k=>delete rooms[k]);
+  store.set('c13-rooms',rooms);
+}
+function readName(){
+  const v=(document.getElementById('nm')?.value??me.name).trim();
+  if(!v){toast('먼저 이름을 적어 주세요.');document.getElementById('nm')?.focus();return null}
+  me.name=v;store.set('c13-name',v);return v;
+}
+function enterRoom(code){
+  code=String(code).toUpperCase();
+  clearTimeout(on.timer);
+  on={code,view:null,ver:0,err:null,timer:null,logLen:0};
+  ui=freshUI();mode='online';
+  history.replaceState(null,'','?r='+code);
+  render();poll();
+}
+function leaveRoom(){
+  clearTimeout(on.timer);on.code=null;mode='home';ui=freshUI();
+  history.replaceState(null,'',location.pathname);render();
+}
+function setView(v){
+  const prev=on.view;on.view=v;on.ver=v.ver;on.err=null;
+  const n=v.state&&v.state.log?v.state.log.length:0;
+  if(ui.flash&&ui.flash.mine!==n)ui.flash=null;   // 다른 사람이 움직이면 내 결과 알림은 지움
+  if(prev&&prev.phase!==v.phase)ui=freshUI();
+  on.logLen=n;
+}
+async function poll(){
+  const code=on.code;if(!code)return;
+  try{
+    const d=await api(`state?code=${encodeURIComponent(code)}&token=${encodeURIComponent(rooms[code]||'')}&v=${on.ver}`);
+    if(on.code!==code)return;
+    if(!d.same){setView(d);render()}
+    else if(on.err){on.err=null;render()}
+  }catch(e){
+    if(on.code!==code)return;
+    if(e.status===404){on.view=null;on.err='gone';render();return}
+    if(on.err!=='net'){on.err='net';render()}
+  }
+  on.timer=setTimeout(poll,document.hidden?5000:1500);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='online'&&on.code){clearTimeout(on.timer);poll()}});
+async function onlineAct(act){
+  if(ui.busy)return;
+  ui.busy=true;render();
+  try{
+    const v=await api('act',{code:on.code,token:rooms[on.code]||'',act});
+    const keepTab=ui.tab;
+    setView(v);
+    ui=Object.assign(freshUI(),{tab:keepTab});
+    const s=v.state;
+    if(s&&s.log&&['q','inf','acc','take'].includes(act.a)){
+      const last=s.log[s.log.length-1];
+      ui.flash={html:logLine(s,last,v.seat),cls:last.t==='acc'?(last.ok?'good':'bad'):'',mine:s.log.length};
+    }
+  }catch(e){toast(e.message)}
+  ui.busy=false;render();
+}
+function viewOnline(){
+  const leave=`<button class="btn sm ghost" data-act="home">나가기</button>`;
+  const code=on.code;
+  if(on.err==='gone')return topBar(leave)+`<section class="panel" style="max-width:560px"><h2>방을 찾을 수 없어요</h2><p class="muted">코드 <b class="num">${esc(code)}</b>가 틀렸거나, 오래돼서 방이 지워졌습니다.</p><button class="btn" data-act="home">처음으로</button></section>`;
+  const v=on.view;
+  if(!v)return topBar(leave)+`<p class="muted">${on.err==='net'?'서버에 연결하지 못하고 있습니다. 인터넷 연결을 확인해 주세요. 자동으로 다시 시도합니다.':'방 정보를 불러오는 중…'}</p>`;
+  const netBadge=on.err==='net'?`<span class="pill warn">연결 끊김 · 다시 시도 중</span>`:'';
+  const badge=`<span class="pill num">${esc(code)}</span>${netBadge}`;
+  const footer=v.isHost&&v.phase!=='lobby'&&v.phase!=='over'?`<div class="row" style="margin-top:16px">${ui.confirm==='abort'?`<span class="small">이 판을 끝내고 대기실로 돌아갈까요?</span><button class="btn sm danger" data-act="abort">네, 처음부터</button><button class="btn sm ghost" data-act="cancelConfirm">아니요</button>`:`<button class="btn sm ghost" data-act="askAbort">방장: 이 판 그만하고 처음부터</button>`}</div>`:'';
+
+  if(v.phase==='lobby'){
+    const seated=v.seat>=0;
+    const link=`${location.origin}${location.pathname}?r=${code}`;
+    const list=v.seats.map((n,i)=>`<li><span class="num muted">${i+1}</span><b>${esc(n)}</b>${i===v.hostSeat?'<span class="tag">방장</span>':''}${i===v.seat?'<span class="tag me">나</span>':''}</li>`).join('');
+    const n=v.seats.length;
+    return topBar(badge+`<span class="pill">모집 중</span>`+leave)+`<section class="panel" style="max-width:620px"><div class="hd"><h2>대기실</h2><span class="sp"></span><span class="tag">${v.opts?.deal==='pick'?'직접 골라 주기':'무작위 배분'}</span>${v.opts?.secret?'<span class="tag">탑 시크릿</span>':''}</div>
+      <div class="stack">
+        <div><div class="lbl">방 코드</div><div class="bigcode">${esc(code)}</div>
+          <div class="row" style="margin-top:6px"><button class="btn sm" data-act="copyLink" data-link="${esc(link)}">참가 링크 복사</button><span class="small muted" style="overflow-wrap:anywhere">${esc(link)}</span></div></div>
+        <p class="muted small" style="margin:0">친구들이 이 링크를 열거나, 첫 화면에서 코드를 입력하면 들어옵니다. 들어온 순서가 앉는 순서(차례 순서)입니다. 2~6명.</p>
+        <ul class="gl">${list||'<li class="muted">아직 아무도 없습니다.</li>'}</ul>
+        ${!seated?`<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:160px"><label class="lbl" for="nm">내 이름</label><input type="text" id="nm" maxlength="12" value="${esc(me.name)}"></div><button class="btn pri" data-act="join" ${n>=6||ui.busy?'disabled':''}>참가</button></div>`:''}
+        <div class="row">
+          ${v.isHost?`<button class="btn pri" data-act="start" ${n>=2&&!ui.busy?'':'disabled'}>${n>=2?`${n}명으로 시작`:'2명 이상 모이면 시작'}</button>`:seated?`<span class="muted small">방장(${esc(v.hostName)})이 시작하기를 기다리는 중…</span>`:''}
+          ${seated?`<button class="btn ghost sm" data-act="leaveSeat">방에서 나가기</button>`:''}
+        </div>
+      </div></section>`;
+  }
+  if(v.seat<0&&v.phase!=='over')return topBar(badge+leave)+`<section class="panel" style="max-width:560px"><h2>이미 시작한 수사예요</h2><p class="muted">이 기기는 이번 판 참가자가 아닙니다. 판이 끝나면 방장이 대기실을 다시 열 수 있고, 그때 참가하면 됩니다.</p></section>`;
+  const s=v.state;
+  if(v.phase==='pick')return viewPick(s,v.seat,v.picked[v.seat],v.picked,{leave,footer});
+  const overButtons=v.isHost?`<button class="btn pri" data-act="again">같은 멤버로 다시 (대기실로)</button>`:`<span class="muted small">방장이 새 판을 열 수 있습니다.</span>`;
+  return viewPlay(s,v.seat,{leave,badge,overButtons,footer});
+}
+
+/* ===================== 입력 ===================== */
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.setup!=null){setupNames[+t.dataset.setup]=t.value;store.set('c13-setup',setupNames)}
+  if(t.id==='nm'){me.name=t.value;store.set('c13-name',t.value.trim())}
+  if(t.id==='jc'){joinCode=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.value!==joinCode)t.value=joinCode}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='secretOpt'||t.id==='secretOptL')secretOpt=t.checked;
+  if(t.id==='qsecret')ui.q.secret=t.checked;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='jc'){document.querySelector('[data-act="joinCode"]')?.click()}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  const curState=()=>mode==='online'?on.view?.state:local?.st;
+  const seatNow=()=>mode==='online'?on.view.seat:(local.st.phase==='pick'?local.pickSeat:local.st.cur);
+  const act=x=>mode==='online'?onlineAct(x):localAct(x);
+  switch(a){
+    case 'home':if(mode==='online')leaveRoom();else{mode='home';ui=freshUI();render()}break;
+    case 'create':{
+      const name=readName();if(!name)return;
+      ui.busy=true;render();
+      try{const d=await api('create',{name,deal:dealPick?'pick':'random',secret:secretOpt});rooms[d.code]=d.token;saveRooms();ui.busy=false;enterRoom(d.code)}
+      catch(err){ui.busy=false;render();toast(err.message)}
+      break}
+    case 'joinCode':{
+      const code=joinCode.trim();if(code.length<5){toast('방 코드 5글자를 입력해 주세요.');return}
+      const name=readName();if(!name)return;
+      ui.busy=true;render();
+      try{const d=await api('join',{code,name,token:rooms[code]||''});rooms[d.code]=d.token;saveRooms();ui.busy=false;enterRoom(d.code)}
+      catch(err){ui.busy=false;render();
+        if(err.status===400&&rooms[code]){enterRoom(code);return}  // 이미 시작했지만 내가 참가자인 방
+        toast(err.message)}
+      break}
+    case 'enter':enterRoom(b.dataset.code);break;
+    case 'join':{
+      const name=readName();if(!name)return;
+      ui.busy=true;render();
+      try{const d=await api('join',{code:on.code,name,token:rooms[on.code]||''});rooms[d.code]=d.token;saveRooms();on.ver=0;clearTimeout(on.timer);poll()}
+      catch(err){toast(err.message)}
+      ui.busy=false;render();break}
+    case 'leaveSeat':await onlineAct({a:'leave'});delete rooms[on.code];saveRooms();leaveRoom();break;
+    case 'start':onlineAct({a:'start'});break;
+    case 'again':onlineAct({a:'again'});break;
+    case 'askAbort':ui.confirm='abort';render();break;
+    case 'cancelConfirm':ui.confirm=null;render();break;
+    case 'abort':ui.confirm=null;onlineAct({a:'abort'});break;
+    case 'copyLink':{
+      const link=b.dataset.link;
+      try{await navigator.clipboard.writeText(link);toast('링크를 복사했습니다. 단톡방에 붙여 넣으세요.')}
+      catch(err){toast('복사가 안 되면 옆의 주소를 길게 눌러 복사하세요.')}
+      break}
+    case 'deal':dealPick=b.dataset.v==='1';store.set('c13-dealpick',dealPick);render();break;
+    case 'pick':{
+      const id=b.dataset.id;
+      if(ui.pick.includes(id))ui.pick=ui.pick.filter(x=>x!==id);
+      else ui.pick=ui.pick.filter(x=>x[0]!==id[0]).concat(id);
+      render();break}
+    case 'pickRandom':{
+      const hand=curState().hands[seatNow()];let p;
+      for(let k=0;k<30;k++){p=ORDER.split('').map(t=>shuffle(hand.filter(c=>c[0]===t))[0]);if(new Set(p.map(c=>cinfo(c).c)).size>1)break}
+      ui.pick=p;render();break}
+    case 'pickDone':{
+      const s=curState(),seat=seatNow();
+      if(!validPick(s.hands[seat],ui.pick))return;
+      if(mode==='online'){onlineAct({a:'pick',cards:ui.pick.slice()})}
+      else{
+        local.st.picks[seat]=ui.pick.slice();ui=freshUI();
+        if(seat+1<local.st.P){local.pickSeat=seat+1;local.curtain=null}
+        else{local.st=finalize(local.st,local.st.picks);local.curtain=null}
+        saveLocal();render();
+      }
+      break}
+    case 'lReveal':local.curtain=b.dataset.k;saveLocal();render();break;
+    case 'lHandoff':local.handoff=null;local.curtain=null;saveLocal();render();break;
+    case 'localNew':{
+      const names=setupNames.map(x=>x.trim()).filter(Boolean);
+      if(names.length<2){toast('두 명 이상 이름을 적어 주세요.');return}
+      localStart(names.slice(0,6));break}
+    case 'localResume':mode='local';ui=freshUI();local.curtain=null;render();break;
+    case 'localAgain':localStart(local.st.players.map(p=>p.name));break;
+    case 'setupAdd':if(setupNames.length<6){setupNames.push('');store.set('c13-setup',setupNames);render()}break;
+    case 'setupDel':if(setupNames.length>2){setupNames.pop();store.set('c13-setup',setupNames);render()}break;
+    case 'tab':ui.tab=b.dataset.t;ui.accConfirm=false;render();break;
+    case 'qto':ui.q.to=+b.dataset.i;render();break;
+    case 'qk':ui.q.k=b.dataset.k;ui.q.v=b.dataset.k==='color'?+b.dataset.v:b.dataset.v;render();break;
+    case 'qside':ui.q.side=+b.dataset.v;render();break;
+    case 'ask':{const s=curState(),q=ui.q;act({a:'q',to:q.to,k:q.k,v:q.v,side:s.P===2?q.side:null,secret:!!q.secret});break}
+    case 'infsel':ui.infSel=+b.dataset.i;render();break;
+    case 'peek':act({a:'inf',idx:ui.infSel});break;
+    case 'accpick':ui.acc[+b.dataset.ti]=b.dataset.id;ui.accConfirm=false;render();break;
+    case 'accAsk':ui.accConfirm=true;render();break;
+    case 'accCancel':ui.accConfirm=false;render();break;
+    case 'accuse':act({a:'acc',cards:ui.acc.slice()});break;
+    case 'take':act({a:'take',from:+b.dataset.i});break;
+    case 'mark':cycleMark(seatNow(),b.dataset.id);render();break;
+  }
+});
+
+/* ===================== 시작 ===================== */
+if(joinCode&&rooms[joinCode.toUpperCase()])enterRoom(joinCode);
+else render();
+</script>
+</body>
+</html>
